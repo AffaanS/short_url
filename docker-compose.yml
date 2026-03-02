@@ -1,0 +1,21 @@
+# Local dev: Postgres on 5432 with auto-applied migrations + seed data.
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/src/db/migrations/001_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./backend/src/db/migrations/002_analytics_functions.sql:/docker-entrypoint-initdb.d/02-analytics.sql:ro
+      - ./backend/src/db/seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
